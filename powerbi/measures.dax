@@ -1,0 +1,100 @@
+// =====================================================================
+// Hospital Waiting List Analytics: DAX measures
+// Part 1 model: fact_waiting_list with dim_month, dim_specialty,
+//               dim_case_type, dim_age_profile, dim_time_band
+// fact_waiting_list holds month-end SNAPSHOTS. Never sum across months:
+// every list measure below is evaluated at the latest month in context.
+// =====================================================================
+
+Latest Month = MAX ( dim_month[month_end] )
+
+Waiting List =
+VAR m = [Latest Month]
+RETURN CALCULATE ( SUM ( fact_waiting_list[patients] ), dim_month[month_end] = m )
+
+Waiting List Same Month LY =
+VAR m = [Latest Month]
+RETURN CALCULATE ( SUM ( fact_waiting_list[patients] ),
+                   REMOVEFILTERS ( dim_month ),
+                   dim_month[month_end] = EOMONTH ( m, -12 ) )
+
+Waiting List YoY Change = [Waiting List] - [Waiting List Same Month LY]
+
+Waiting List YoY % = DIVIDE ( [Waiting List YoY Change], [Waiting List Same Month LY] )
+
+Waiting Over 12 Months =
+CALCULATE ( [Waiting List], dim_time_band[is_over_12] = TRUE () )
+
+Share Waiting Over 12 Months = DIVIDE ( [Waiting Over 12 Months], [Waiting List] )
+
+Waiting 18 Months Plus =
+CALCULATE ( [Waiting List], dim_time_band[is_over_18] = TRUE () )
+
+Share of List =
+DIVIDE ( [Waiting List], CALCULATE ( [Waiting List], ALLSELECTED ( dim_specialty ) ) )
+
+Specialty Rank =
+RANKX ( ALLSELECTED ( dim_specialty[specialty_name] ), [Waiting List],, DESC, DENSE )
+
+// For trend visuals with month on the axis: the month's own snapshot
+Patients at Month End = SUM ( fact_waiting_list[patients] )
+
+Share Over 12 Months at Month End =
+DIVIDE ( CALCULATE ( [Patients at Month End], dim_time_band[is_over_12] = TRUE () ), [Patients at Month End] )
+
+// =====================================================================
+// Part 2 model: fact_visit with dim_date, dim_hour, dim_doctor_type, dim_payer
+// =====================================================================
+Visits = COUNTROWS ( fact_visit )
+
+Median Wait (min) = MEDIAN ( fact_visit[wait_to_consult_min] )
+
+P90 Wait (min) = PERCENTILE.INC ( fact_visit[wait_to_consult_min], 0.9 )
+
+Long Waits =
+CALCULATE ( [Visits], fact_visit[wait_to_consult_min] > 60 )
+
+Long Wait Rate = DIVIDE ( [Long Waits], [Visits] )
+
+Seen Within 1 Hour % = 1 - [Long Wait Rate]
+
+Revenue =
+SUM ( fact_visit[medication_revenue] ) + SUM ( fact_visit[consultation_revenue] )
+
+Revenue per Visit = DIVIDE ( [Revenue], [Visits] )
+
+Medication Attach Rate =
+DIVIDE ( CALCULATE ( [Visits], fact_visit[medication_revenue] > 0 ), [Visits] )
+
+Share of Visits =
+DIVIDE ( [Visits], CALCULATE ( [Visits], ALLSELECTED () ) )
+
+Cover Doctor Share =
+DIVIDE (
+    CALCULATE ( [Visits], dim_doctor_type[doctor_type] IN { "LOCUM", "FLOATING" } ),
+    CALCULATE ( [Visits], ALL ( dim_doctor_type ) )
+)
+
+Visits per Day =
+DIVIDE ( [Visits], DISTINCTCOUNT ( fact_visit[date_key] ) )
+
+// Flags any hour or day where more than 20% of patients wait over an hour
+Long Wait Alert = IF ( [Long Wait Rate] > 0.20, "Over 20%", "Within target" )
+
+Time Stamp Errors =
+CALCULATE ( [Visits], fact_visit[time_sequence_error] = TRUE () )
+
+Lab Cost = SUM ( fact_visit[lab_cost] )
+
+Net Revenue = [Revenue] - [Lab Cost]
+
+Net Revenue per Visit = DIVIDE ( [Net Revenue], [Visits] )
+
+Lab Test Rate =
+DIVIDE ( CALCULATE ( [Visits], fact_visit[has_lab_test] = TRUE () ), [Visits] )
+
+Cost per Test =
+DIVIDE ( [Lab Cost], CALCULATE ( [Visits], fact_visit[has_lab_test] = TRUE () ) )
+
+Median Time After Doctor (min) =
+CALCULATE ( MEDIAN ( fact_visit[post_consult_min] ), fact_visit[time_sequence_error] = FALSE () )

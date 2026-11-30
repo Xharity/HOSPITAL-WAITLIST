@@ -1,0 +1,4 @@
+doctor_type_key,doctor_type,doctor_type_desc
+1,ANCHOR,Permanent clinic doctor
+2,FLOATING,Floating doctor across clinics
+3,LOCUM,Locum (temporary cover) doctor

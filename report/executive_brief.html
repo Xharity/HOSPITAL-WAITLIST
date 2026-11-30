@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hospital Waiting List Analytics: Executive Brief</title>
+<style>
+  @font-face { font-family: "Source Serif"; src: url("../assets/fonts/source-serif-4-latin-600-normal.woff2") format("woff2"); font-weight: 600; }
+  @font-face { font-family: "Source Serif"; src: url("../assets/fonts/source-serif-4-latin-700-normal.woff2") format("woff2"); font-weight: 700; }
+  @font-face { font-family: "Public Sans"; src: url("../assets/fonts/public-sans-latin-400-normal.woff2") format("woff2"); font-weight: 400; }
+  @font-face { font-family: "Public Sans"; src: url("../assets/fonts/public-sans-latin-600-normal.woff2") format("woff2"); font-weight: 600; }
+  @font-face { font-family: "Public Sans"; src: url("../assets/fonts/public-sans-latin-700-normal.woff2") format("woff2"); font-weight: 700; }
+  @font-face { font-family: "Public Sans"; src: url("../assets/fonts/public-sans-latin-800-normal.woff2") format("woff2"); font-weight: 800; }
+
+  :root {
+    --ward: #F0EEF5;      /* page */
+    --panel: #FFFFFF;     /* boxes */
+    --ink: #1B1730;       /* text */
+    --indigo: #3E2F6B;    /* core, context */
+    --lavender: #DCD6EC;  /* neutral fill */
+    --amber: #C7801A;     /* problem */
+    --amber-fill: #FBEFD9;
+    --amber-ink: #8F560A;
+  }
+  @page { size: 1600px 1440px; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Public Sans", Arial, sans-serif; color: var(--ink); background: var(--ward); width: 1600px; font-variant-numeric: tabular-nums; }
+  .page { width: 1600px; height: 1440px; padding: 44px 52px 40px 118px; position: relative; background: var(--ward); }
+  .spine { position: absolute; left: 0; top: 0; bottom: 0; width: 66px; background: var(--indigo); color: #fff;
+           writing-mode: vertical-rl; transform: rotate(180deg); display: flex; align-items: center; justify-content: flex-end;
+           padding: 44px 0; font-family: "Source Serif", Georgia, serif; font-weight: 600; font-size: 21px; letter-spacing: .01em; }
+  .spine span { opacity: .78; font-family: "Public Sans", sans-serif; font-weight: 400; font-size: 16px; margin-top: 18px; }
+
+  .top { position: relative; }
+  .eyebrow { font-size: 15px; font-weight: 600; color: var(--indigo); }
+  h1 { font-family: "Source Serif", Georgia, serif; font-size: 39px; line-height: 1.12; font-weight: 700; margin-top: 30px; letter-spacing: -0.01em; }
+  .by { position: absolute; right: 0; top: 0; font-size: 13.5px; text-align: right; line-height: 1.5; white-space: nowrap; color: var(--ink); }
+  .by strong { font-weight: 700; }
+  .headline { margin-top: 16px; font-size: 17.5px; line-height: 1.55; max-width: 1320px; }
+  .headline b { font-weight: 700; color: var(--ink); }
+
+  .kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; margin-top: 22px; }
+  .kpi { background: var(--lavender); border-left: 7px solid var(--indigo); padding: 13px 16px 12px; border-radius: 4px; }
+  .kpi.alert { background: var(--amber-fill); border-left-color: var(--amber); }
+  .kpi .l { font-size: 13.5px; font-weight: 600; }
+  .kpi .v { font-size: 33px; font-weight: 800; margin-top: 3px; color: var(--indigo); letter-spacing: -0.01em; }
+  .kpi.alert .v { color: var(--amber-ink); }
+  .kpi .s { font-size: 12.8px; margin-top: 2px; }
+
+  .cards, .cards3 { display: grid; gap: 18px; margin-top: 20px; }
+  .cards { grid-template-columns: 1fr 1fr; }
+  .cards3 { grid-template-columns: 1fr 1fr 1fr; }
+  .card { background: var(--panel); border-radius: 6px; border-top: 5px solid var(--indigo); padding: 16px 20px 14px; }
+  .card:has(.step.alert) { border-top-color: var(--amber); }
+  .card .step { font-size: 13.5px; font-weight: 600; color: var(--indigo); }
+  .card .step.alert { color: var(--amber-ink); }
+  .card h3 { font-family: "Source Serif", Georgia, serif; font-size: 19.5px; line-height: 1.22; font-weight: 700; margin-top: 3px; min-height: 48px; }
+  .card .sub { font-size: 13px; margin-top: 2px; color: #3A3550; }
+  .card img { width: 100%; display: block; margin-top: 6px; }
+  .insight { display: grid; grid-template-columns: 1fr; gap: 7px; border-top: 1.5px solid var(--lavender); padding-top: 10px; margin-top: 8px; font-size: 13.4px; line-height: 1.45; }
+  .cards .insight, .row2 .insight { grid-template-columns: 1fr 1fr; gap: 18px; }
+  .insight b { display: inline; font-weight: 700; color: var(--indigo); margin-right: 6px; }
+  .insight.alert b { color: var(--amber-ink); }
+  .insight b::after { content: "."; }
+
+  .foot { position: absolute; bottom: 18px; left: 118px; right: 52px; font-size: 12px; color: #3A3550; display: flex; justify-content: space-between; gap: 24px; }
+
+  h2 { font-family: "Source Serif", Georgia, serif; font-size: 26px; font-weight: 700; margin: 22px 0 12px; color: var(--ink); }
+  .cols { display: grid; grid-template-columns: 1.05fr 1fr; gap: 34px; }
+  .finding, .rec { background: var(--panel); border-left: 6px solid var(--amber); border-radius: 4px; padding: 10px 16px; margin-bottom: 9px; }
+  .finding.neutral, .rec { border-left-color: var(--indigo); }
+  .finding h3, .rec h3 { font-size: 15.5px; font-weight: 700; }
+  .finding p, .rec p { font-size: 14px; line-height: 1.45; margin-top: 2px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13.4px; background: var(--panel); border-radius: 4px; overflow: hidden; }
+  th { text-align: left; background: var(--indigo); color: #fff; padding: 7px 10px; font-weight: 600; }
+  td { padding: 7px 10px; border-bottom: 1px solid var(--ward); }
+
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px; }
+  .model { display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 12px 24px; align-items: center; margin-top: 12px; }
+  .tbl { background: var(--ward); border-radius: 4px; font-size: 12.2px; }
+  .tbl .h { background: var(--lavender); font-weight: 700; padding: 5px 9px; border-radius: 4px 4px 0 0; }
+  .tbl .b { padding: 5px 9px; line-height: 1.5; }
+  .tbl.fact { grid-row: 1 / span 2; grid-column: 2; }
+  .tbl.fact .h { background: var(--indigo); color: #fff; }
+  .insight p { margin: 0; }
+  .pairs { margin-top: 22px; display: grid; gap: 10px; }
+  .pair { display: grid; grid-template-columns: 0.8fr 1.6fr; gap: 10px; }
+  .pair .f, .pair .a { background: var(--panel); border-radius: 4px; padding: 13px 18px; font-size: 15.5px; line-height: 1.45; }
+  .pair .f { border-left: 6px solid var(--amber); font-weight: 700; }
+  .pair .a { border-left: 6px solid var(--indigo); }
+  .pair.head .f, .pair.head .a { background: transparent; border: none; padding: 0 0 0 4px; font-family: "Source Serif", Georgia, serif; font-size: 22px; font-weight: 700; }
+  .tech { margin-top: 22px; max-width: 1180px; }
+  .tech p { font-size: 15.5px; line-height: 1.55; }
+  .models .card img { max-height: 470px; width: auto; max-width: 100%; margin: 10px auto 0; }
+  .models .card h3 { min-height: 0; }
+</style>
+
+</head>
+<body>
+
+<!-- ============================ PAGE 1 ============================ -->
+<section class="page">
+  <div class="spine">Part 1<span>The national waiting list</span></div>
+  <div class="top">
+    <div class="eyebrow">National hospital waiting list, January 2018 to March 2021</div>
+    <div class="by">Prepared by <strong>Charity Umoh</strong><br>Business Analyst, Business Intelligence</div>
+    <h1>The waiting list grew 11% in a year. The share waiting a year or more rose from 29% to 43%.</h1>
+  </div>
+
+  <p class="headline">By March 2021, 708,729 people were waiting for hospital care, up 68,288 from a year earlier. The number waiting 18 months or more rose 67% to 189,370. Inpatient and day case lists stayed broadly stable, but a much larger share of patients waited a year or more. Adults drove the growth in the list, with the fastest increase among people aged 65 and over. Children had the highest share waiting a year or more.</p>
+
+  <div class="kpis">
+    <div class="kpi"><div class="l">Waiting list, Mar 2021</div><div class="v">708,729</div><div class="s">Inpatient, day case and outpatient</div></div>
+    <div class="kpi alert"><div class="l">Year on year growth</div><div class="v">+10.7%</div><div class="s">Mar 2021 vs Mar 2020, 68,288 more people</div></div>
+    <div class="kpi alert"><div class="l">Waiting a year or more</div><div class="v">43.4%</div><div class="s">307,721 people, up from 29.4%</div></div>
+    <div class="kpi alert"><div class="l">Waiting 18 months or more</div><div class="v">189,370</div><div class="s">Up 67% in a year, from 113,291</div></div>
+    <div class="kpi"><div class="l">Outpatient share</div><div class="v">89%</div><div class="s">628,756 waiting for an appointment</div></div>
+    <div class="kpi"><div class="l">Top 5 specialties</div><div class="v">45%</div><div class="s">of everyone on the list</div></div>
+  </div>
+
+  <div class="cards3">
+    <div class="card">
+      <div class="step alert">Size of the list</div>
+      <h3>Waiting list growth accelerated in the year to March 2021</h3>
+      <div class="sub">People waiting at each month end, all care types</div>
+      <img src="../images/dashboard/wl_01_list_size.png" alt="Size of the list">
+      <div class="insight alert"><p>The list grew 3.8% in the year to March 2020 and 10.7% in the following year. The March 2021 total was 21% above March 2018.</p></div>
+    </div>
+    <div class="card">
+      <div class="step alert">Length of wait</div>
+      <h3>Long waits rose across all three types of care</h3>
+      <div class="sub">Share of each care type waiting a year or more, by month</div>
+      <img src="../images/dashboard/wl_02_share_over_12.png" alt="Length of wait">
+      <div class="insight alert"><p>Between March 2020 and March 2021, the share waiting a year or more rose from 32% to 45% for outpatients, from 19% to 37% for inpatients and from 11% to 27% for day cases.</p></div>
+    </div>
+    <div class="card">
+      <div class="step">Inpatient and day case trend</div>
+      <h3>Stable list sizes masked longer waits for treatment</h3>
+      <div class="sub">People waiting for day case and inpatient treatment, by month</div>
+      <img src="../images/dashboard/wl_03_daycase_inpatient.png" alt="Inpatient and day case trend">
+      <div class="insight"><p>The inpatient list stayed between 19,880 and 24,663, and the day case list ended March 2021 at 57,631. Tracking list size alongside time waited shows where delays worsened even as volumes held broadly steady.</p></div>
+    </div>
+    <div class="card">
+      <div class="step alert">Age profile</div>
+      <h3>The list grew fastest among people aged 65 and over</h3>
+      <div class="sub">People waiting by age group, change since January 2018</div>
+      <img src="../images/dashboard/wl_04_age_trend.png" alt="Age profile">
+      <div class="insight alert"><p>Since January 2018, the 65+ list grew 29% to 177,392, while the list for people aged 16 to 64 grew 24% to 442,825. The children&#8217;s list ended at 88,512, close to its January 2018 level of 89,306.</p></div>
+    </div>
+    <div class="card">
+      <div class="step alert">Specialties</div>
+      <h3>Orthopaedics had the largest list. ENT had the most patients waiting a year or more.</h3>
+      <div class="sub">Five largest specialties in March 2021, split by time waiting</div>
+      <img src="../images/dashboard/wl_05_top_specialties.png" alt="Specialties">
+      <div class="insight alert"><p>Five specialties accounted for 45% of the list. Orthopaedics had 84,856 people waiting in total. In ENT, 45,213 of 72,391 patients had waited a year or more, or 62%. That makes ENT a priority for reviewing capacity for long waiting patients.</p></div>
+    </div>
+    <div class="card">
+      <div class="step alert">Children&#8217;s waits</div>
+      <h3>Nearly half of children on the list had waited a year or more</h3>
+      <div class="sub">Time waiting by age group, March 2021</div>
+      <img src="../images/dashboard/wl_06_bands_by_age.png" alt="Children&#8217;s waits">
+      <div class="insight alert"><p>The share rose from 30% in January 2018 to 46% in March 2021, compared with 43% in both adult age groups. Track children&#8217;s waits separately so the rise stays visible even when the size of their list holds steady.</p></div>
+    </div>
+  </div>
+
+  <div class="foot"><span>Source: national waiting list open data, monthly snapshots January 2018 to March 2021 (453,119 rows). Each month counts everyone waiting on that day, so months are never added together.</span><span>Page 1 of 3</span></div>
+</section>
+
+<!-- ============================ PAGE 2 ============================ -->
+<section class="page">
+  <div class="spine">Part 2<span>The outpatient clinic</span></div>
+  <div class="top">
+    <div class="eyebrow">Outpatient clinic flow, 1 to 13 November 2019</div>
+    <div class="by">Prepared by <strong>Charity Umoh</strong><br>Business Analyst, Business Intelligence</div>
+    <h1>Half of clinic visits started before noon, when waits were longest.</h1>
+  </div>
+
+  <p class="headline">Across 29,998 visits from 1 to 13 November 2019, 49% of arrivals were between 8 a.m. and noon. Nearly one in four of those visits took more than an hour from arrival to the end of consultation. Most of the recorded time in a visit came before the end of consultation. Locum and floating doctors saw a larger share of evening patients, when arrival volumes were lower.</p>
+
+  <div class="kpis">
+    <div class="kpi"><div class="l">Outpatient visits</div><div class="v">29,998</div><div class="s">13 days, 1 to 13 Nov 2019</div></div>
+    <div class="kpi"><div class="l">Median time to end of consultation</div><div class="v">26 min</div><div class="s">From arrival, all visits</div></div>
+    <div class="kpi alert"><div class="l">Over 1 hour to end of consultation</div><div class="v">18.0%</div><div class="s">5,401 visits, 3.9% over 2 hours</div></div>
+    <div class="kpi alert"><div class="l">Arrived 8 a.m. to noon</div><div class="v">49%</div><div class="s">23% of them took over 1 hour</div></div>
+    <div class="kpi"><div class="l">Revenue</div><div class="v">$1.08m</div><div class="s">$1.01m after $66,870 recorded lab costs</div></div>
+    <div class="kpi alert"><div class="l">Self pay medicine sales</div><div class="v">$0</div><div class="s">9,121 visits, 30% of the total</div></div>
+  </div>
+
+  <div class="cards3">
+    <div class="card">
+      <div class="step alert">Arrival pattern</div>
+      <h3>Long waits were most common in the morning</h3>
+      <div class="sub">Arrivals per hour (bars) and share taking over an hour to the end of consultation (line)</div>
+      <img src="../images/dashboard/clinic_01_arrivals.png" alt="Arrival pattern">
+      <div class="insight alert"><p>Of the 14,772 visits that started between 8 a.m. and noon, 23% took more than an hour to reach the end of consultation. The rate reached 29% for 9 a.m. arrivals and fell to 5% for arrivals between 4 p.m. and 6 p.m.</p></div>
+    </div>
+    <div class="card">
+      <div class="step alert">Where the time goes</div>
+      <h3>Most recorded time came before the end of consultation</h3>
+      <div class="sub">Median minutes from arrival to end of consultation, and after it, by time of arrival</div>
+      <img src="../images/dashboard/clinic_02_visit_time.png" alt="Where the time goes">
+      <div class="insight alert"><p>Morning patients took a median of 32 minutes from arrival to the end of consultation. The median recorded time after consultation was about two minutes. Start the flow review with how patients queue and are assigned to doctors.</p></div>
+    </div>
+    <div class="card">
+      <div class="step alert">Doctor type</div>
+      <h3>Morning visits took 10 minutes longer with permanent doctors</h3>
+      <div class="sub">Morning only (8 a.m. to noon): median minutes from arrival to end of consultation</div>
+      <img src="../images/dashboard/clinic_03_doctor_wait.png" alt="Doctor type">
+      <div class="insight alert"><p>Permanent doctors saw 79% of morning patients. Their patients took a median of 35 minutes from arrival to the end of consultation, compared with 25 minutes for locums. Review how patients are assigned and compare similar visits before attributing the gap to staffing.</p></div>
+    </div>
+    <div class="card">
+      <div class="step">Locum cover</div>
+      <h3>Locums and floating doctors saw a larger share of evening patients</h3>
+      <div class="sub">Share of patients seen by locum and floating doctors, by time of arrival</div>
+      <img src="../images/dashboard/clinic_04_doctor_mix.png" alt="Locum cover">
+      <div class="insight"><p>They saw 49% of evening patients and 21% of morning patients. The morning had 14,772 arrivals, compared with 6,727 in the evening. Test whether shifting some cover into the morning reduces long waits while maintaining evening service.</p></div>
+    </div>
+    <div class="card">
+      <div class="step alert">Revenue by payer</div>
+      <h3>Self pay visits brought in $16 per visit after lab costs</h3>
+      <div class="sub">Revenue per visit after recorded lab costs, by payer</div>
+      <img src="../images/dashboard/clinic_05_payer_net.png" alt="Revenue by payer">
+      <div class="insight alert"><p>Revenue after recorded lab costs was $16 per self pay visit, $45 for insurance and $51 for HMO. No medicine sales were recorded against any of the 9,121 self pay visits. Check whether patients filled prescriptions elsewhere or whether sales were captured separately.</p></div>
+    </div>
+    <div class="card">
+      <div class="step">Lab costs</div>
+      <h3>Permanent doctors accounted for 91% of recorded lab costs</h3>
+      <div class="sub">Share of visits with a lab test, and recorded cost per test, by type of doctor</div>
+      <img src="../images/dashboard/clinic_06_lab.png" alt="Lab costs">
+      <div class="insight"><p>Permanent doctors saw 73% of patients. A lab test was recorded in 5.6% of their visits, compared with 2.5% for locums. The average recorded cost was $50 versus $27 per test. Review comparable cases with the clinical team to understand the difference.</p></div>
+    </div>
+  </div>
+
+  <div class="foot"><span>Source: outpatient visit records, 29,998 visits. Times run from arrival to the recorded end of consultation, then to visit completion. Currency as recorded in the source.</span><span>Page 2 of 3</span></div>
+</section>
+
+<!-- ============================ PAGE 3 ============================ -->
+<section class="page">
+  <div class="spine">Findings<span>What to do next</span></div>
+  <div class="top">
+    <div class="eyebrow">Hospital Waiting List Analytics</div>
+    <div class="by">Prepared by <strong>Charity Umoh</strong><br>Business Analyst, Business Intelligence</div>
+    <h1>Prioritise patients waiting longest and test more doctor cover during the morning clinic peak.</h1>
+  </div>
+
+  <div class="pairs">
+    <div class="pair head"><div class="f">Finding</div><div class="a">Proposed action</div></div>
+    <div class="pair"><div class="f">Long waits rose faster than the national list.</div><div class="a">Report both the number and share of patients waiting 12 months or more and 18 months or more, by care type and specialty. Assign an owner and agree a target for each measure.</div></div>
+    <div class="pair"><div class="f">ENT had the most patients waiting a year or more.</div><div class="a">Review whether additional ENT sessions could reduce the longest waits. Use the 29% growth in the 65+ list as a separate input to capacity planning.</div></div>
+    <div class="pair"><div class="f">Children had the highest share waiting a year or more.</div><div class="a">Set a separate paediatric long wait target and track it alongside the adult measures.</div></div>
+    <div class="pair"><div class="f">The clinic&#8217;s longest queues built up in the morning.</div><div class="a">Pilot moving some locum cover to 8 a.m. to noon. Compare the median time to the end of consultation and the share of visits taking over an hour before and after the pilot. Track evening waits as well.</div></div>
+    <div class="pair"><div class="f">No medicine sales were recorded against self pay visits.</div><div class="a">Trace a sample of self pay visits from prescription to dispensing and payment to establish where, and whether, medicine sales were captured.</div></div>
+  </div>
+
+  <div class="tech">
+    <h2>How I built it</h2>
+    <p>I built two data models in DuckDB. The waiting list model uses 453,119 month-end snapshot rows, and the clinic model uses 29,998 visit records. I created 14 SQL analysis views and 11 data quality checks, including eight that stop the build if they fail. I used Python to reconcile 61 reported figures against the source files and exported the model for Power BI with DAX measures.</p>
+  </div>
+  <div class="row2 models">
+    <div class="card">
+      <div class="step">Data model</div>
+      <h3>Waiting list: month-end counts by specialty, care type, age and time band</h3>
+      <div class="sub">Drawn from the database catalogue. One row per combination per month; months are compared, never added.</div>
+      <img src="../images/model_waiting_list.png" alt="Waiting list data model">
+    </div>
+    <div class="card">
+      <div class="step">Data model</div>
+      <h3>Clinic: one row per visit, with arrival hour, doctor type and payer</h3>
+      <div class="sub">Drawn from the database catalogue. Eight blocking checks run on every build, and 61 reported figures are reconciled to the source files.</div>
+      <img src="../images/model_clinic.png" alt="Clinic data model">
+    </div>
+  </div>
+  <div class="foot"><span>Waiting list: a long wait means 12 months or more. Clinic: a long visit means over 60 minutes from arrival to the end of consultation; the morning peak is 8 a.m. to noon.</span><span>Page 3 of 3</span></div>
+</section>
+
+</body>
+</html>

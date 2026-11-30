@@ -1,0 +1,9 @@
+time_band_key,time_band,months_from,sort_order,is_over_12,is_over_18
+1,0-3 Months,0,1,false,false
+2,3-6 Months,3,2,false,false
+3,6-9 Months,6,3,false,false
+4,9-12 Months,9,4,false,false
+5,12-15 Months,12,5,true,false
+6,15-18 Months,15,6,true,false
+7,18+ Months,18,7,true,true
+8,Not recorded,-1,8,false,false

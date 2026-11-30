@@ -1,0 +1,14 @@
+date_key,full_date,day_name,day_of_week,is_weekend
+20191106,2019-11-06,Wednesday,3,false
+20191112,2019-11-12,Tuesday,2,false
+20191104,2019-11-04,Monday,1,false
+20191102,2019-11-02,Saturday,6,true
+20191101,2019-11-01,Friday,5,false
+20191113,2019-11-13,Wednesday,3,false
+20191110,2019-11-10,Sunday,7,true
+20191111,2019-11-11,Monday,1,false
+20191105,2019-11-05,Tuesday,2,false
+20191109,2019-11-09,Saturday,6,true
+20191107,2019-11-07,Thursday,4,false
+20191108,2019-11-08,Friday,5,false
+20191103,2019-11-03,Sunday,7,true

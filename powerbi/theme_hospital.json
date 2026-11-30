@@ -1,0 +1,16 @@
+{
+  "name": "Hospital Waiting List Analytics",
+  "dataColors": ["#3E2F6B", "#C9C1E3", "#C7801A", "#6A5A9C", "#EEEBF6"],
+  "background": "#FFFFFF",
+  "foreground": "#1A1A1A",
+  "tableAccent": "#3E2F6B",
+  "good": "#3E2F6B",
+  "neutral": "#C9C1E3",
+  "bad": "#C7801A",
+  "textClasses": {
+    "title":  { "fontFace": "Segoe UI Semibold", "fontSize": 14, "color": "#1A1A1A" },
+    "header": { "fontFace": "Segoe UI Semibold", "fontSize": 12, "color": "#1A1A1A" },
+    "label":  { "fontFace": "Segoe UI", "fontSize": 10, "color": "#1A1A1A" },
+    "callout":{ "fontFace": "Segoe UI Semibold", "fontSize": 28, "color": "#3E2F6B" }
+  }
+}

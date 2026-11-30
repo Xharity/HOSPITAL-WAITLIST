@@ -1,0 +1,6 @@
+payer_key,payer,payer_group
+1,CORPORATE,Third party
+2,HMO,Third party
+3,INSURANCE,Third party
+4,MEDICARE,Third party
+5,PRIVATE,Self pay

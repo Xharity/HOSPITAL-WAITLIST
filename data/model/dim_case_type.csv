@@ -1,0 +1,4 @@
+case_type_key,case_type,care_setting
+1,Outpatient,Outpatient appointment
+2,Day Case,Hospital treatment
+3,Inpatient,Hospital treatment

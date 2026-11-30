@@ -1,0 +1,25 @@
+hour_key,hour_label,session
+0,00:00,Night
+1,01:00,Night
+2,02:00,Night
+3,03:00,Night
+4,04:00,Night
+5,05:00,Night
+6,06:00,Night
+7,07:00,Night
+8,08:00,Morning peak
+9,09:00,Morning peak
+10,10:00,Morning peak
+11,11:00,Morning peak
+12,12:00,Midday
+13,13:00,Midday
+14,14:00,Afternoon
+15,15:00,Afternoon
+16,16:00,Afternoon
+17,17:00,Afternoon
+18,18:00,Evening
+19,19:00,Evening
+20,20:00,Evening
+21,21:00,Evening
+22,22:00,Night
+23,23:00,Night
