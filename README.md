@@ -2,18 +2,66 @@
 
 **Charity Umoh, Business Analyst | Business Intelligence**
 
+**Power BI | Power Query | DAX | SQL | Python**
+
 Waiting in healthcare happens at two levels: **months on a waiting list** before treatment, and **minutes in the clinic** on the day. This project looks at both.
 
 - **Part 1, national waiting list:** monthly snapshots of everyone waiting for inpatient, day case and outpatient care, January 2018 to March 2021 (453,119 rows).
 - **Part 2, outpatient clinic flow:** 29,998 clinic visits over 13 days in November 2019, with arrival, consultation and completion times, doctor type, payer and revenue.
 
-I built one database with two star schemas, answered each question with SQL, reconciled 61 headline figures in Python, and turned the results into a three page executive brief.
+I cleaned and prepared the data, modelled it as two star schemas in Power BI with DAX measures and designed the report pages. I answered each question with SQL, reconciled 61 headline figures in Python, and turned the results into a three page executive brief.
 
 ![Part 1: national waiting list](images/brief_page1.png)
 
 [Download the full executive brief (PDF)](report/executive_brief.pdf)
 
 ---
+
+## Project overview
+
+Hospital leaders needed to see whether waiting is getting worse, for whom and where, both on the national waiting list and in the outpatient clinic on the day, and what the clinic is missing in revenue.
+
+## Tools and technologies
+
+| Stage | Tools |
+|---|---|
+| Data source | Eight waiting list CSV files (inpatient, day case and outpatient, 2018 to 2021) and one Excel sheet of 29,998 clinic visits |
+| Data cleaning and preparation | Python (pandas), SQL, Power Query |
+| Data model | Two star schemas: one for the waiting list and one for clinic visits |
+| Measures | DAX |
+| Visualisation | Power BI report pages, theme and layout; executive brief |
+| Validation | SQL data quality checks and a Python script that recalculates every headline figure |
+
+## Data cleaning and preparation
+
+1. Combined the eight yearly waiting list files into one table, dropped empty unnamed columns and lined up column names that differed between files.
+2. Converted the snapshot dates and visit dates from text to date values, and removed extra spaces from specialty, case type and age fields.
+3. Labelled blank age profiles and time bands as "Not recorded", and made the over 18 months band read the same way in every file.
+4. Cleaned the money columns in the clinic sheet: removed dollar signs, commas and spaces, and turned blank or dash entries into zero.
+5. Gave doctor types plain names (permanent, locum and floating), grouped payers into self pay and third party, and grouped visit hours into morning peak, midday, afternoon and evening.
+6. Ran eleven data quality checks before loading the model. Eight must pass, including row and patient totals matching the source, no months missing, no duplicate visits, no negative waits and no negative money values. Three are flagged for the reader: 175 rows with no age profile, 2 rows with no time band and 389 visits where completion was recorded before the end of consultation.
+
+## Power BI
+
+| Part | What I built | Files |
+|---|---|---|
+| Power Query | Loads the eleven cleaned model tables with the correct data types | [`data/model/`](data/model/) |
+| Data model | Two star schemas: `fact_waiting_list` with month, specialty, case type, age profile and time band; `fact_visit` with date, hour, doctor type and payer | [`images/model_waiting_list.png`](images/model_waiting_list.png), [`images/model_clinic.png`](images/model_clinic.png) |
+| DAX measures | Waiting list, year on year change, share waiting over 12 months, visits, long wait rate, seen within one hour, revenue and net revenue per visit, lab test rate and cost per test | [`powerbi/measures.dax`](powerbi/measures.dax) |
+| Report | Two pages, national waiting list, then outpatient clinic flow: KPI cards across the top and each visual in its own box with its insight below it | [`powerbi/dashboard_layout.md`](powerbi/dashboard_layout.md) |
+| Theme | Report colours and fonts | [`powerbi/theme_hospital.json`](powerbi/theme_hospital.json) |
+
+![Data model](images/model_waiting_list.png)
+
+![Data model](images/model_clinic.png)
+
+## Analysis areas
+
+1. How the waiting list grew before and during COVID.
+2. How long people wait, by type of care, age group and specialty.
+3. When clinic patients arrive and where the time on the day goes.
+4. How doctor type and locum cover affect waiting times.
+5. Revenue and lab costs by payer and doctor type.
 
 ## Part 1: the national waiting list
 
@@ -57,7 +105,7 @@ These are proposals for discussion, based on what the data shows.
 
 ---
 
-## How I built it
+## How I validated it
 
 ```
 waiting list CSVs (8 files) ──┐                                   ┌──► SQL views ──► Python checks ──► charts and brief
@@ -71,7 +119,6 @@ clinic visit sheet ───────────┘                         
 | **SQL** | 14 views, one per business question, using CTEs, window functions (`LAG` for year on year, `RANK`) and percentiles | [`sql/waitlist_03_analysis_views.sql`](sql/waitlist_03_analysis_views.sql), [`sql/clinic_03_analysis_views.sql`](sql/clinic_03_analysis_views.sql) |
 | **Data quality** | 11 checks: 8 blocking (the build stops if any fails) and 3 flagged source issues | [`sql/*_04_data_quality_checks.sql`](sql/) |
 | **Python** | Staging and build pipeline, 61 figure reconciliation (SQL view vs raw files), chart generation, PDF rendering | [`python/`](python/) |
-| **Power BI** | Model export, DAX measures written for snapshot data, theme and page layout | [`powerbi/`](powerbi/) |
 
 ### Data model
 
@@ -101,7 +148,7 @@ python render_brief.py            # report/executive_brief.pdf and page images
 - The two waiting list file sets use different labels for the same field ("Speciality" and "Specialty_Name"; "18 Months +" and "18+ Months"). Both are aligned at staging.
 - 175 outpatient rows have no age recorded and 2 rows have no time band. They are kept as "Not recorded", not dropped.
 - Waiting list thresholds: the time bands start at 12 and 18 months, so "a year or more" means 12 months or more.
-- Clinic times: the source's post-consultation stamp marks the end of the consultation. "Time to end of consultation" therefore includes the consultation itself.
+- Clinic times: the source's after consultation stamp marks the end of the consultation. "Time to end of consultation" therefore includes the consultation itself.
 - In the clinic data, every visit is outpatient, so patient type is not used as a split. 389 visits show completion before the end of consultation; they are kept for wait times and excluded only from time after the doctor.
 - Typefaces: Source Serif 4 and Public Sans, both under the SIL Open Font License, bundled in `assets/fonts`.
 - Waiting list source: national inpatient, day case and outpatient waiting list open data, via a public GitHub copy of the files.
